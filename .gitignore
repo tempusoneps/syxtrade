@@ -17,3 +17,6 @@ strategies/*
 !strategies/base/
 !strategies/vnps/
 !strategies/examples/
+strategies/quantautoml/
+tests/test_quantautoml_*.py
+docs/superpowers/*/*quantautoml*
