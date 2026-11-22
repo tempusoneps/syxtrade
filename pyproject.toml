@@ -28,6 +28,7 @@ dependencies = [
     "xgboost>=3.2.0",
     "scikit-learn>=1.9.0",
     "click>=8.4.1",
+    "onnxruntime>=1.19.0",
 ]
 
 [project.optional-dependencies]
@@ -43,3 +44,6 @@ package = false
 where = ["."]
 include = ["core*", "lib*", "modules*"]
 namespaces = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
