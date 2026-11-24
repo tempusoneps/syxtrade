@@ -21,6 +21,7 @@ dependencies = [
     "croniter",
     "aiocron",
     "backtesting",
+    "tempusonebt @ git+https://github.com/tempusoneps/tempusonebt.git",
     "matplotlib",
     "pymysql",
     "python-dotenv",
