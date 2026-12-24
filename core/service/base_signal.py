@@ -36,18 +36,24 @@ class TempusOnePsSignal:
         self._pool = None
 
     def setup(self):
-        cpu_num = max(1, len(self.signal_classes))
-        self._pool = mp.Pool(processes=cpu_num)
+        if len(self.signal_classes) > 1:
+            ctx = mp.get_context("spawn")
+            self._pool = ctx.Pool(processes=len(self.signal_classes))
 
     def run(self, df):
-        # Lazy init: nếu chưa gọi setup() thì tự tạo pool (backward compat)
-        if self._pool is None:
-            self.setup()
+        if not self.signal_classes:
+            return df
         self.add_log_queue(df, "signal_run", "before")
-        results = self._pool.map(
-            self.run_single_signal_module,
-            [(cfg, df) for cfg in self.signal_classes]
-        )
+        if len(self.signal_classes) == 1:
+            results = [self.run_single_signal_module((self.signal_classes[0], df))]
+        else:
+            # Lazy init: nếu chưa gọi setup() thì tự tạo pool (backward compat)
+            if self._pool is None:
+                self.setup()
+            results = self._pool.map(
+                self.run_single_signal_module,
+                [(cfg, df) for cfg in self.signal_classes]
+            )
         df_merged = df
         for r in results:
             if r["data"] is None:

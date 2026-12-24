@@ -6,6 +6,7 @@ venv
 **/__pycache__/
 *.pyc
 *.log
+logs/
 .DS_store
 .vscode
 config/config.json

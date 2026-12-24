@@ -1,9 +1,12 @@
 from datetime import date, datetime
 import time
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 import requests
+
+VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
 HEADERS = {
@@ -121,20 +124,27 @@ def get_vn30f1m_ohcl_history_data(
             response = get_data_from_vps(params)
         else:
             response = get_data_from_vndrirect(params)
-    except requests.exceptions.Timeout:
-        print("Time out.")
-        return []
+    except requests.exceptions.RequestException as exc:
+        raise RuntimeError(f"Request to {broker} failed for {ticker}: {exc}") from exc
 
     if response.status_code != 200:
-        return []
+        raise RuntimeError(
+            f"Unexpected HTTP {response.status_code} from {broker} for {ticker}"
+        )
 
     payload = response.json()
     if broker == "SSI":
         payload = payload["data"]
 
+    timestamps = payload.get("t") if isinstance(payload, dict) else None
+    if not timestamps:
+        cols = ["Time", "Open", "High", "Low", "Close", "Volume"] if keep_time else ["Open", "High", "Low", "Close", "Volume"]
+        return pd.DataFrame(columns=cols, index=pd.DatetimeIndex([], name="Date"))
+
+    time_arr = np.array(timestamps).astype(int)
     dataset = pd.DataFrame(
         {
-            "Time": np.array(payload["t"]).astype(int),
+            "Time": time_arr,
             "Open": np.array(payload["o"]).astype(float),
             "High": np.array(payload["h"]).astype(float),
             "Low": np.array(payload["l"]).astype(float),
@@ -143,37 +153,37 @@ def get_vn30f1m_ohcl_history_data(
         },
         columns=["Time", "Open", "High", "Low", "Close", "Volume"],
     )
-    dataset["DateStr"] = dataset.apply(
-        lambda row: datetime.fromtimestamp(row["Time"]).strftime("%Y-%m-%d, %H:%M:%S"),
-        axis=1,
+    dataset["Date"] = (
+        pd.to_datetime(time_arr, unit="s", utc=True)
+        .tz_convert(VN_TZ)
+        .tz_localize(None)
     )
-    dataset["Date"] = pd.to_datetime(dataset["DateStr"])
 
     ticker_data = dataset.set_index("Date")
     if not keep_time:
         ticker_data.drop(["Time"], axis=1, inplace=True)
-    ticker_data.drop(["DateStr"], axis=1, inplace=True)
     return ticker_data
 
 
 def get_this_month_ticker():
-    if datetime.now().day < 14:
-        return "VN30F" + datetime.now().strftime("%y%m")
+    now = datetime.now(VN_TZ)
+    if now.day < 14:
+        return "VN30F" + now.strftime("%y%m")
 
     cross_thursday_time = 0
-    today = datetime.now().day
-    month = datetime.now().month
-    year = datetime.now().year
+    today = now.day
+    month = now.month
+    year = now.year
 
     for day in range(1, today):
         if date(day=day, month=month, year=year).weekday() == 3:
             cross_thursday_time += 1
 
     if cross_thursday_time < 3:
-        return "VN30F" + datetime.now().strftime("%y%m")
+        return "VN30F" + now.strftime("%y%m")
 
-    next_month = datetime.now().month + 1
-    year_code = datetime.now().strftime("%y")
+    next_month = now.month + 1
+    year_code = now.strftime("%y")
     if next_month < 10:
         next_month = "0" + str(next_month)
     elif next_month > 12:
@@ -184,21 +194,22 @@ def get_this_month_ticker():
 
 
 def get_new_vn30f1m_ticker():
-    current_year = datetime.now().strftime("%Y")
-    current_month = datetime.now().strftime("%m")
+    now = datetime.now(VN_TZ)
+    current_year = now.strftime("%Y")
+    current_month = now.strftime("%m")
 
-    if datetime.now().day >= 14:
+    if now.day >= 14:
         cross_thursday_time = 0
-        today = datetime.now().day
-        month = datetime.now().month
-        year = datetime.now().year
+        today = now.day
+        month = now.month
+        year = now.year
         for day in range(1, today):
             if date(day=day, month=month, year=year).weekday() == 3:
                 cross_thursday_time += 1
 
         if cross_thursday_time >= 3:
-            next_month = datetime.now().month + 1
-            year_code = datetime.now().strftime("%Y")
+            next_month = now.month + 1
+            year_code = now.strftime("%Y")
             if next_month > 12:
                 next_month = "1"
                 current_year = int(year_code) + 1

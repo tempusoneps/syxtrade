@@ -1,8 +1,7 @@
 import time
-from datetime import date
-from datetime import timedelta
-from datetime import datetime
+from datetime import date, timedelta
 from core.service.base_service import BaseServicePlugin
+from core.utils import now_tz
 from lib.stockHistory import get_vn30f1m_ohcl_history_data
 
 
@@ -14,7 +13,7 @@ DATA_TIME_IS_SAME = 2
 class DataServiceDNSE(BaseServicePlugin):
     def run(self):
         df = None
-        current_time = datetime.now()
+        current_time = now_tz()
         system_time = current_time.hour * 60 + current_time.minute
         # VN30F1M: 09:00–11:30, 13:00–14:45
         if (9*60 <= system_time <= 11*60+30) or (13*60 < system_time <= 14*60+30) or system_time == 14*60+45:
@@ -26,7 +25,7 @@ class DataServiceDNSE(BaseServicePlugin):
 
     def get_stock_data(self, current_time):
         # 1 year ago (approx 365 days)
-        one_year_ago_ts = int((datetime.now() - timedelta(days=365)).timestamp())
+        one_year_ago_ts = int((now_tz() - timedelta(days=365)).timestamp())
         for i in range(0, 15):
             try:
                 data = get_vn30f1m_ohcl_history_data(ticker="VN30F1M", resolution=5,

@@ -4,6 +4,7 @@ import os
 from datetime import datetime
 from core.service.base_service import BaseServicePlugin
 from core.service.base_signal import SignalConfig
+from core.utils import now_tz
 import lib.stockHistory as stockHistory
 from brokers.entrade import Broker
 
@@ -42,7 +43,7 @@ class DnseWorkerExecutionService(BaseServicePlugin):
             expected_price = expected_long_price = expected_sell_price = current_price = last_data["Close"]
             order_type = "MTL"
             try:
-                current_time = datetime.now()
+                current_time = now_tz()
                 ticker = stockHistory.get_new_vn30f1m_ticker()
                 self.broker = Broker(ticker)
                 worker_data = WorkerData(mode='live')
