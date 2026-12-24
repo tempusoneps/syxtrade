@@ -22,23 +22,23 @@ def get_project_root():
     return Path(__file__).parent.parent
 
 
-def get_config_path(module_name=None):
+def get_config_path(strategy_name=None):
     """
-    Get the config path based on module name.
-    
+    Get the config path based on strategy name.
+
     Args:
-        module_name: Optional module name. If None, uses root config.
-        
+        strategy_name: Optional strategy name. If None, uses root config.
+
     Returns:
         Path to config.json
     """
     project_root = get_project_root()
-    
-    if module_name:
-        config_path = project_root / "modules" / module_name / "config" / "config.json"
+
+    if strategy_name:
+        config_path = project_root / "strategies" / strategy_name / "config" / "config.json"
     else:
         config_path = project_root / "config" / "config.json"
-    
+
     return config_path
 
 
@@ -170,29 +170,30 @@ def main():
         description="Validate TempusOnePs configuration files"
     )
     parser.add_argument(
-        "--mod",
+        "-s", "--strategy", "--mod",
+        dest="strategy",
         type=str,
-        help="Module name to validate (e.g., 'examples', 'magnus'). If not provided, validates root config."
+        help="Strategy name to validate (e.g., 'base', 'vnps'). If not provided, validates root config."
     )
     parser.add_argument(
         "-v", "--verbose",
         action="store_true",
         help="Print verbose output"
     )
-    
+
     args = parser.parse_args()
-    
+
     # Get config path
-    config_path = get_config_path(args.mod)
-    
+    config_path = get_config_path(args.strategy)
+
     # Add project root to Python path so imports work
     project_root = get_project_root()
     sys.path.insert(0, str(project_root))
-    
+
     # Print header
     print("=" * 60)
-    if args.mod:
-        print(f"🔧 Validating Module: {args.mod}")
+    if args.strategy:
+        print(f"🔧 Validating Strategy: {args.strategy}")
     else:
         print("🔧 Validating Root Configuration")
     print("=" * 60)

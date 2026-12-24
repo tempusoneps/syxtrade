@@ -55,7 +55,7 @@ class LogMySQLService(BaseServicePlugin):
         log_data_to_insert = []
         for log in logs:
             log_content = log['log_data']  # The dictionary
-            log_json_str = json.dumps(log_content, ensure_ascii=False) # The string for storage
+            log_json_str = json.dumps(log_content, ensure_ascii=False, default=str) # The string for storage
             log_data_to_insert.append((
                 log['ID'],
                 log['status'],
