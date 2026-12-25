@@ -1,0 +1,13 @@
+services:
+  syxtrade:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    command: ["-s", "${STRATEGY:-base}"]
+    volumes:
+      - ./strategies:/app/strategies
+      - ./logs:/app/logs

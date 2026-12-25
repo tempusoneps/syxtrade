@@ -1,0 +1,16 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.idea
+.vscode
+.env
+logs/
+*.log
+docs/
+tests/
+.superpowers/
+.agents/
