@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# git submodule add git@github.com:zuongthaotn/brokers.git lib/brokers
+# Broker SDK is now managed via pyproject.toml (vnbrokers)
 # git submodule add git@github.com:zuongthaotn/stock-price-patterns.git lib/stock_price_patterns
 git pull --recurse-submodules
 #

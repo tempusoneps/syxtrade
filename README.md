@@ -174,9 +174,18 @@ DB_NAME=tempusone
 TELEGRAM_BOT_ID=123456789
 TELEGRAM_BOT_KEY=your_bot_secret_key
 TELEGRAM_CHAT_ID=your_chat_id
+
+# Entrade Broker (vnbrokers)
+ENTRADE_INVESTOR_ID=your_investor_id
+ENTRADE_INVESTOR_ACCOUNT_ID=your_investor_account_id
+ENTRADE_BEARER_TOKEN=your_jwt_token
+# Hoặc trỏ tới file token sinh bởi `uv run vnbrokers token --broker entrade -o ./entrade_token.txt`
+# ENTRADE_TOKEN_FILE=./entrade_token.txt
+# ENTRADE_BANK_MARGIN_PORTFOLIO_ID=123
 ```
 
 > Nếu không đặt biến môi trường Telegram, [`lib/telegram_api.py`](lib/telegram_api.py) sẽ tự động fallback sang file `lib/telegram_api.json` (tham khảo mẫu `lib/telegram_api.json.sample`).
+> Với Entrade live execution (`strategies.vnps.execution.live_worker`), bạn có thể sinh JWT token bằng CLI `uv run vnbrokers token --broker entrade --username ... --password ... -o ./entrade_token.txt` rồi truyền qua `ENTRADE_BEARER_TOKEN` hoặc `ENTRADE_TOKEN_FILE`.
 
 ---
 
@@ -208,7 +217,7 @@ Nếu bất kỳ plugin nào ở stage `data`, `signals`, hoặc `execution` né
   - Chạy trực tiếp **in-process** khi chỉ có 1 signal plugin (loại bỏ overhead pickle DataFrame).
   - Tự động dùng **persistent `mp.Pool` với `spawn` context** khi chạy song song nhiều signal plugin (tránh deadlock `fork()` với ONNXRuntime/XGBoost/OpenMP).
 - **Scheduler bền bỉ & chuẩn múi giờ (`core/scheduler.py`):** Hỗ trợ cả **Cron expression** (`croniter`) và **Interval loop**, chuẩn hóa múi giờ `Asia/Ho_Chi_Minh`, tự hồi phục khi một tick gặp lỗi và hỗ trợ dừng sạch qua `SIGINT`/`SIGTERM`.
-- **Tích hợp thị trường Việt Nam (`lib/stockHistory.py`):** Lấy dữ liệu OHLCV lịch sử từ DNSE, SSI, VPS, VNDirect; tự động quy đổi timestamp sang giờ Việt Nam và tính mã hợp đồng phái sinh VN30F1M theo ngày đáo hạn (thứ Năm tuần thứ 3 của tháng).
+- **Tích hợp thị trường Việt Nam (`lib/stockHistory.py`, `vnbrokers`):** Lấy dữ liệu OHLCV lịch sử từ DNSE, SSI, VPS, VNDirect; tự động quy đổi timestamp sang giờ Việt Nam, tính mã hợp đồng phái sinh VN30F1M theo ngày đáo hạn (thứ Năm tuần thứ 3 của tháng), và kết nối đặt lệnh phái sinh (DNSE, Entrade, Simulator) qua package [`vnbrokers`](https://github.com/tempusoneps/vnbrokers).
 - **Bộ cảnh báo & nhật ký đa kênh:** Console, Rotating File Log (`TimedRotatingFileHandler`), MySQL, và Telegram Bot API (`POST` JSON có timeout).
 - **Built-in Plugins dùng sẵn (`core/plugins/`):** Cung cấp sẵn `DnseDataPlugin`, `CsvReplayDataPlugin`, `SimulatorExecutionPlugin`, `ConsoleLogPlugin`, `RotatingFileLogPlugin`, `MySqlLogPlugin`, `TelegramLogPlugin` — người viết strategy mới chỉ cần viết Signal + `config.json`.
 - **Validate Schema & CI tự động:** `core.utils.validate_pipeline_config()` kiểm tra schema cấu hình và timezone ngay lúc khởi động; `scripts/validate_config.py` + GitHub Actions CI (`.github/workflows/ci.yml`) kiểm thử tự động mỗi PR/push.
@@ -286,7 +295,7 @@ syxtrade/
 ├── uv.lock                         # Lockfile dependencies
 ├── Dockerfile                      # Đóng gói container production (Python 3.12 + uv + TZ VN)
 ├── docker-compose.yml              # Khởi chạy nhanh bằng Docker Compose
-├── .env.example                    # Mẫu biến môi trường (DB, Telegram)
+├── .env.example                    # Mẫu biến môi trường (DB, Telegram, vnbrokers Entrade)
 ├── README.md                       # Tài liệu tổng hợp (sinh tự động bởi scripts/generate_readme.sh)
 │
 ├── .github/workflows/

@@ -21,6 +21,7 @@ dependencies = [
     "croniter",
     "backtesting",
     "tempusonebt @ git+https://github.com/tempusoneps/tempusonebt.git",
+    "vnbrokers @ git+https://github.com/tempusoneps/vnbrokers.git",
     "matplotlib",
     "pymysql",
     "python-dotenv",

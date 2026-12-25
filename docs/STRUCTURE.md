@@ -10,7 +10,7 @@ syxtrade/
 ├── uv.lock                         # Lockfile dependencies
 ├── Dockerfile                      # Đóng gói container production (Python 3.12 + uv + TZ VN)
 ├── docker-compose.yml              # Khởi chạy nhanh bằng Docker Compose
-├── .env.example                    # Mẫu biến môi trường (DB, Telegram)
+├── .env.example                    # Mẫu biến môi trường (DB, Telegram, vnbrokers Entrade)
 ├── README.md                       # Tài liệu tổng hợp (sinh tự động bởi scripts/generate_readme.sh)
 │
 ├── .github/workflows/

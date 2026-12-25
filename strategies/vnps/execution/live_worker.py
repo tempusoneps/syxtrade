@@ -2,11 +2,12 @@ import pickle
 from pathlib import Path
 import os
 from datetime import datetime
+from dotenv import load_dotenv
 from core.service.base_service import BaseServicePlugin
 from core.service.base_signal import SignalConfig
 from core.utils import now_tz
 import lib.stockHistory as stockHistory
-from brokers.entrade import Broker
+from vnbrokers.entrade import Broker
 
 #
 #
@@ -35,6 +36,40 @@ class DnseWorkerExecutionService(BaseServicePlugin):
         self.worker_data = None
         super().__init__(name, config=config, log_queue=log_queue, mode=mode)
 
+    def _create_broker(self, ticker):
+        load_dotenv()
+        cfg = self.config or {}
+        investor_id = cfg.get("investor_id") or os.getenv("ENTRADE_INVESTOR_ID", "")
+        investor_account_id = cfg.get("investor_account_id") or os.getenv("ENTRADE_INVESTOR_ACCOUNT_ID", "")
+        bearer_token = cfg.get("bearer_token") or os.getenv("ENTRADE_BEARER_TOKEN", "")
+        if not bearer_token:
+            token_file = cfg.get("token_file") or os.getenv("ENTRADE_TOKEN_FILE", "")
+            if token_file:
+                bearer_token = Path(token_file).read_text(encoding="utf-8").strip()
+
+        missing = [
+            name
+            for name, val in (
+                ("ENTRADE_INVESTOR_ID", investor_id),
+                ("ENTRADE_INVESTOR_ACCOUNT_ID", investor_account_id),
+                ("ENTRADE_BEARER_TOKEN/ENTRADE_TOKEN_FILE", bearer_token),
+            )
+            if not val
+        ]
+        if missing:
+            raise ValueError(f"Missing Entrade broker configuration: {', '.join(missing)}")
+
+        raw_portfolio_id = cfg.get("bank_margin_portfolio_id") or os.getenv("ENTRADE_BANK_MARGIN_PORTFOLIO_ID")
+        bank_margin_portfolio_id = int(raw_portfolio_id) if raw_portfolio_id not in (None, "") else None
+
+        return Broker(
+            symbol=ticker,
+            investor_id=str(investor_id),
+            investor_account_id=str(investor_account_id),
+            bearer_token=str(bearer_token).strip(),
+            bank_margin_portfolio_id=bank_margin_portfolio_id,
+        )
+
     def run(self, data=None):
         self.changed = False
         self.trigger_before(data, STRATEGY_NAME)
@@ -45,7 +80,7 @@ class DnseWorkerExecutionService(BaseServicePlugin):
             try:
                 current_time = now_tz()
                 ticker = stockHistory.get_new_vn30f1m_ticker()
-                self.broker = Broker(ticker)
+                self.broker = self._create_broker(ticker)
                 worker_data = WorkerData(mode='live')
                 self.set_worker_data(worker_data)
                 self.broker.pull_deal_data()
@@ -174,7 +209,7 @@ class DnseWorkerExecutionService(BaseServicePlugin):
                     self.trigger_after(output, STRATEGY_NAME)
             except Exception as e:
                 self.trigger(str(e), STRATEGY_NAME, "error")
-                log_error = {"error": True,"symbol": self.broker.symbol, "qty": self.broker.qty, "order_type": order_type,
+                log_error = {"error": True,"symbol": getattr(self.broker, "symbol", None), "qty": getattr(self.broker, "qty", None), "order_type": order_type,
                             "expect_long_price": expected_long_price, "expected_sell_price": expected_sell_price,
                             "SL": self.stoploss, "force_SL": self.force_stoploss, "TP": self.take_profit, 
                             "algo_version": self.algo_version

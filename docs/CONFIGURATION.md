@@ -83,6 +83,15 @@ DB_NAME=tempusone
 TELEGRAM_BOT_ID=123456789
 TELEGRAM_BOT_KEY=your_bot_secret_key
 TELEGRAM_CHAT_ID=your_chat_id
+
+# Entrade Broker (vnbrokers)
+ENTRADE_INVESTOR_ID=your_investor_id
+ENTRADE_INVESTOR_ACCOUNT_ID=your_investor_account_id
+ENTRADE_BEARER_TOKEN=your_jwt_token
+# Hoặc trỏ tới file token sinh bởi `uv run vnbrokers token --broker entrade -o ./entrade_token.txt`
+# ENTRADE_TOKEN_FILE=./entrade_token.txt
+# ENTRADE_BANK_MARGIN_PORTFOLIO_ID=123
 ```
 
 > Nếu không đặt biến môi trường Telegram, [`lib/telegram_api.py`](lib/telegram_api.py) sẽ tự động fallback sang file `lib/telegram_api.json` (tham khảo mẫu `lib/telegram_api.json.sample`).
+> Với Entrade live execution (`strategies.vnps.execution.live_worker`), bạn có thể sinh JWT token bằng CLI `uv run vnbrokers token --broker entrade --username ... --password ... -o ./entrade_token.txt` rồi truyền qua `ENTRADE_BEARER_TOKEN` hoặc `ENTRADE_TOKEN_FILE`.

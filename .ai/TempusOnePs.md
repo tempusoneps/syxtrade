@@ -31,9 +31,8 @@ $$$$$$$$/______   _____  ____    ______   __    __   _______ /$$$$$$  | _______ 
 ├── docs/                         # Documentation
 │
 ├── lib/                          # External libraries & APIs
-│   ├── brokers/                  # Broker integrations (DNSE, Entrade)
-│   ├── stock_price_patterns/     # Candlestick pattern recognition
-│   └── telegram_api.py           # Telegram integration
+│   ├── stockHistory.py           # Market data (DNSE, SSI, VPS, VNDirect) & VN30F1M ticker
+│   └── telegram_api.py           # Telegram integration (Broker SDK moved to vnbrokers dependency)
 │
 ├── strategies/                   # Strategy implementations (Data, Signals, Execution, Log)
 │   └── base/                     # Base/example strategy

@@ -234,3 +234,50 @@ def test_strategies_base_bugfixes():
     )
     replay.to_row = 2
     assert replay.run() is None
+
+
+def test_vnps_live_worker_uses_vnbrokers_and_reads_credentials(tmp_path, monkeypatch):
+    from vnbrokers.entrade import Broker as EntradeBroker
+    from strategies.vnps.execution.live_worker import DnseWorkerExecutionService
+
+    # Avoid reading any real local .env file during unit tests
+    monkeypatch.setattr("strategies.vnps.execution.live_worker.load_dotenv", lambda: False)
+    for key in (
+        "ENTRADE_INVESTOR_ID",
+        "ENTRADE_INVESTOR_ACCOUNT_ID",
+        "ENTRADE_BEARER_TOKEN",
+        "ENTRADE_TOKEN_FILE",
+        "ENTRADE_BANK_MARGIN_PORTFOLIO_ID",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+    # 1. Token loaded from ENTRADE_TOKEN_FILE + env credentials
+    token_path = tmp_path / "entrade_token.txt"
+    token_path.write_text("  jwt-token-from-file \n", encoding="utf-8")
+    monkeypatch.setenv("ENTRADE_INVESTOR_ID", "00010011111")
+    monkeypatch.setenv("ENTRADE_INVESTOR_ACCOUNT_ID", "00010011112")
+    monkeypatch.setenv("ENTRADE_TOKEN_FILE", str(token_path))
+    monkeypatch.setenv("ENTRADE_BANK_MARGIN_PORTFOLIO_ID", "456")
+
+    worker = DnseWorkerExecutionService("vnps.live_worker", log_queue=TempusOnePsLogQueue())
+    broker = worker._create_broker("VN30F2612")
+    assert isinstance(broker, EntradeBroker)
+    assert broker.symbol == "VN30F2612"
+    assert broker.investorId == "00010011111"
+    assert broker.investorAccountId == "00010011112"
+    assert broker.bearer_token == "jwt-token-from-file"
+    assert broker.bankMarginPortfolioId == 456
+
+    # 2. Missing credentials triggers error log cleanly without crashing on None broker
+    monkeypatch.delenv("ENTRADE_TOKEN_FILE", raising=False)
+    log_queue = TempusOnePsLogQueue()
+    worker_missing = DnseWorkerExecutionService("vnps.live_worker", log_queue=log_queue)
+    df = pd.DataFrame(
+        {"Close": [1300.0]},
+        index=pd.DatetimeIndex([pd.Timestamp("2026-01-02 09:05:00")], name="Date"),
+    )
+    worker_missing.run(df)
+    error_events = [e["log_data"] for e in log_queue.get_all() if e["log_data"]["trigger_name"].endswith("trigger_error")]
+    assert len(error_events) == 2
+    assert "Missing Entrade broker configuration" in error_events[0]["payload"]
+    assert error_events[1]["payload"]["symbol"] is None
