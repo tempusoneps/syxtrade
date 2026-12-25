@@ -92,6 +92,7 @@ Khi gặp lỗi test thất bại hoặc ngoại lệ lúc chạy pipeline:
 syxtrade/
 ├── run.py                          # Entry point chạy pipeline theo Scheduler (cron / interval)
 ├── run-cron.py                     # Entry point chạy one-shot (dùng với OS cron)
+├── start-syxtrade.sh               # Script khởi chạy nhanh run.py với config mặc định (config/config.json)
 ├── backtest.py                     # Dispatcher chạy backtest: strategies.<name>.backtest.<name>::run
 ├── pyproject.toml                  # Cấu hình dự án, dependencies (Python >= 3.12, uv, pytest)
 ├── uv.lock                         # Lockfile dependencies

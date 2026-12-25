@@ -52,6 +52,10 @@ uv run python scripts/validate_config.py -s vnps -v
 
 #### Chạy theo lịch (Scheduler Loop — Live / Replay)
 ```bash
+# Chạy với config mặc định (config/config.json)
+./start-syxtrade.sh
+
+# Hoặc chạy một strategy cụ thể
 uv run python run.py -s base
 uv run python run.py -s vnps
 ```
@@ -276,6 +280,7 @@ class MySignalPlugin(BaseServicePlugin):
 syxtrade/
 ├── run.py                          # Entry point chạy pipeline theo Scheduler (cron / interval)
 ├── run-cron.py                     # Entry point chạy one-shot (dùng với OS cron)
+├── start-syxtrade.sh               # Script khởi chạy nhanh run.py với config mặc định (config/config.json)
 ├── backtest.py                     # Dispatcher chạy backtest: strategies.<name>.backtest.<name>::run
 ├── pyproject.toml                  # Cấu hình dự án, dependencies (Python >= 3.12, uv, pytest)
 ├── uv.lock                         # Lockfile dependencies

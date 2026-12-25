@@ -27,6 +27,10 @@ uv run python scripts/validate_config.py -s vnps -v
 
 #### Chạy theo lịch (Scheduler Loop — Live / Replay)
 ```bash
+# Chạy với config mặc định (config/config.json)
+./start-syxtrade.sh
+
+# Hoặc chạy một strategy cụ thể
 uv run python run.py -s base
 uv run python run.py -s vnps
 ```
