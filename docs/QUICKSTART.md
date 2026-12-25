@@ -46,7 +46,14 @@ uv run python backtest.py -s vnps
 uv run python backtest.py -s <strategy_name> --stats-json
 ```
 
-### 5. Chạy bộ kiểm thử (Tests)
+### 5. Chạy bằng Docker (không cần setup Python cục bộ)
 ```bash
+cp .env.example .env
+STRATEGY=base docker compose up --build
+```
+
+### 6. Chạy bộ kiểm thử (Tests)
+```bash
+uv sync --extra dev
 uv run pytest
 ```

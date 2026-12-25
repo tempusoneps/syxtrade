@@ -14,8 +14,8 @@ flowchart TD
     Bus --> Log
 ```
 
-### 1. Vòng đời plugin (`BaseServicePlugin`)
-Mọi plugin trong `data`, `signals`, `execution`, và `log` đều kế thừa `core.service.base_service.BaseServicePlugin`:
+### 1. Vòng đời & Hợp đồng plugin (`BaseServicePlugin`)
+Mọi plugin trong `data`, `signals`, `execution`, và `log` đều kế thừa `core.service.base_service.BaseServicePlugin` (hoặc các abstract contract có type hints: `BaseDataPlugin`, `BaseSignalPlugin`, `BaseExecutionPlugin`, `BaseLogPlugin`):
 
 ```text
 setup()    ──► gọi 1 lần lúc khởi động (mở kết nối DB/file, nạp model)

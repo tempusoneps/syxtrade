@@ -7,16 +7,26 @@ syxtrade/
 ├── backtest.py                     # Dispatcher chạy backtest: strategies.<name>.backtest.<name>::run
 ├── pyproject.toml                  # Cấu hình dự án, dependencies (Python >= 3.12, uv, pytest)
 ├── uv.lock                         # Lockfile dependencies
+├── Dockerfile                      # Đóng gói container production (Python 3.12 + uv + TZ VN)
+├── docker-compose.yml              # Khởi chạy nhanh bằng Docker Compose
+├── .env.example                    # Mẫu biến môi trường (DB, Telegram)
 ├── README.md                       # Tài liệu tổng hợp (sinh tự động bởi scripts/generate_readme.sh)
+│
+├── .github/workflows/
+│   └── ci.yml                      # GitHub Actions CI (pytest, validate_config, smoke test)
 │
 ├── core/                           # Lõi nền tảng (Platform Core)
 │   ├── scheduler.py                # Scheduler hỗ trợ cron/interval, timezone VN & graceful stop
-│   ├── service_loader.py           # Dynamic plugin loader qua importlib
+│   ├── service_loader.py           # Dynamic plugin loader qua importlib + schema validation
 │   ├── log_queue.py                # In-memory event bus giữa các stage
-│   ├── utils.py                    # load_config(), DEFAULT_TIMEZONE, now_tz()
+│   ├── utils.py                    # load_config(), validate_pipeline_config(), DEFAULT_TIMEZONE, now_tz()
 │   ├── forfun.py                   # ASCII banner
+│   ├── plugins/                    # Built-in plugins dùng chung (Data, Execution Simulator, Log)
+│   │   ├── data.py                 # DnseDataPlugin, CsvReplayDataPlugin
+│   │   ├── execution.py            # BrokerSimulator, SimulatorExecutionPlugin
+│   │   └── log.py                  # ConsoleLogPlugin, RotatingFileLogPlugin, MySqlLogPlugin, TelegramLogPlugin
 │   └── service/
-│       ├── base_service.py         # BaseServicePlugin (setup, run, teardown, trigger_*)
+│       ├── base_service.py         # BaseServicePlugin, BaseDataPlugin, BaseExecutionPlugin, BaseLogPlugin
 │       ├── base_signal.py          # SignalConfig, BaseSignalPlugin, TempusOnePsSignal
 │       └── base_execution.py       # DEFAULT_EXECUTION_PAYLOAD
 │
@@ -49,5 +59,6 @@ syxtrade/
 │   └── .ai/                        # Quy chuẩn dành cho AI Coding Agent & Git Conventions
 │
 └── tests/                          # Bộ kiểm thử (pytest)
-    └── test_core_must_fix.py       # Unit tests cho core, CLI, timezone, stockHistory, Telegram, log, pool
+    ├── test_core_must_fix.py       # Unit tests cho core, CLI, timezone, stockHistory, Telegram, log, pool
+    └── test_core_platform.py       # Unit tests cho schema validation, built-in plugins, rollover ticker, base fixes
 ```
