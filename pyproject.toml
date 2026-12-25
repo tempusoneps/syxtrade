@@ -19,7 +19,6 @@ dependencies = [
     "requests",
     "python-dateutil",
     "croniter",
-    "aiocron",
     "backtesting",
     "tempusonebt @ git+https://github.com/tempusoneps/tempusonebt.git",
     "matplotlib",
@@ -28,12 +27,12 @@ dependencies = [
     "cryptography",
     "xgboost>=3.2.0",
     "scikit-learn>=1.9.0",
-    "click>=8.4.1",
     "onnxruntime>=1.19.0",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "pytest>=8.0",
     "ipykernel",
     "jupyterlab",
 ]
@@ -43,7 +42,7 @@ package = false
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*", "lib*", "modules*"]
+include = ["core*", "lib*", "strategies*"]
 namespaces = true
 
 [tool.pytest.ini_options]
