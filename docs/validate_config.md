@@ -1,11 +1,11 @@
-# Validate examples module
-python tools/validate_config.py --mod examples
+# Validate base strategy
+uv run python scripts/validate_config.py -s base
 
-# Validate magnus module with verbose output
-python tools/validate_config.py --mod magnus -v
+# Validate vnps strategy with verbose output
+uv run python scripts/validate_config.py -s vnps -v
 
 # Validate root config (if exists)
-python tools/validate_config.py
+uv run python scripts/validate_config.py
 
 # Show help
-python tools/validate_config.py --help
+uv run python scripts/validate_config.py --help

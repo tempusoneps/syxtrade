@@ -71,8 +71,15 @@ uv run python backtest.py -s vnps
 uv run python backtest.py -s <strategy_name> --stats-json
 ```
 
-### 5. Chạy bộ kiểm thử (Tests)
+### 5. Chạy bằng Docker (không cần setup Python cục bộ)
 ```bash
+cp .env.example .env
+STRATEGY=base docker compose up --build
+```
+
+### 6. Chạy bộ kiểm thử (Tests)
+```bash
+uv sync --extra dev
 uv run pytest
 ```
 
@@ -199,6 +206,9 @@ Nếu bất kỳ plugin nào ở stage `data`, `signals`, hoặc `execution` né
 - **Scheduler bền bỉ & chuẩn múi giờ (`core/scheduler.py`):** Hỗ trợ cả **Cron expression** (`croniter`) và **Interval loop**, chuẩn hóa múi giờ `Asia/Ho_Chi_Minh`, tự hồi phục khi một tick gặp lỗi và hỗ trợ dừng sạch qua `SIGINT`/`SIGTERM`.
 - **Tích hợp thị trường Việt Nam (`lib/stockHistory.py`):** Lấy dữ liệu OHLCV lịch sử từ DNSE, SSI, VPS, VNDirect; tự động quy đổi timestamp sang giờ Việt Nam và tính mã hợp đồng phái sinh VN30F1M theo ngày đáo hạn (thứ Năm tuần thứ 3 của tháng).
 - **Bộ cảnh báo & nhật ký đa kênh:** Console, Rotating File Log (`TimedRotatingFileHandler`), MySQL, và Telegram Bot API (`POST` JSON có timeout).
+- **Built-in Plugins dùng sẵn (`core/plugins/`):** Cung cấp sẵn `DnseDataPlugin`, `CsvReplayDataPlugin`, `SimulatorExecutionPlugin`, `ConsoleLogPlugin`, `RotatingFileLogPlugin`, `MySqlLogPlugin`, `TelegramLogPlugin` — người viết strategy mới chỉ cần viết Signal + `config.json`.
+- **Validate Schema & CI tự động:** `core.utils.validate_pipeline_config()` kiểm tra schema cấu hình và timezone ngay lúc khởi động; `scripts/validate_config.py` + GitHub Actions CI (`.github/workflows/ci.yml`) kiểm thử tự động mỗi PR/push.
+- **Sẵn sàng đóng gói Docker:** Kèm `Dockerfile`, `docker-compose.yml`, `.dockerignore`, và `.env.example` để triển khai nhanh với múi giờ `Asia/Ho_Chi_Minh`.
 - **Công cụ kiểm tra & Backtest tích hợp:** `scripts/validate_config.py` kiểm tra toàn bộ plugin trước khi chạy; `backtest.py -s <name>` tự động dispatch tới runner backtest riêng của từng chiến lược (hỗ trợ `backtesting.py` và `tempusonebt`).
 
 ---
@@ -219,8 +229,8 @@ flowchart TD
     Bus --> Log
 ```
 
-### 1. Vòng đời plugin (`BaseServicePlugin`)
-Mọi plugin trong `data`, `signals`, `execution`, và `log` đều kế thừa `core.service.base_service.BaseServicePlugin`:
+### 1. Vòng đời & Hợp đồng plugin (`BaseServicePlugin`)
+Mọi plugin trong `data`, `signals`, `execution`, và `log` đều kế thừa `core.service.base_service.BaseServicePlugin` (hoặc các abstract contract có type hints: `BaseDataPlugin`, `BaseSignalPlugin`, `BaseExecutionPlugin`, `BaseLogPlugin`):
 
 ```text
 setup()    ──► gọi 1 lần lúc khởi động (mở kết nối DB/file, nạp model)
@@ -269,16 +279,26 @@ syxtrade/
 ├── backtest.py                     # Dispatcher chạy backtest: strategies.<name>.backtest.<name>::run
 ├── pyproject.toml                  # Cấu hình dự án, dependencies (Python >= 3.12, uv, pytest)
 ├── uv.lock                         # Lockfile dependencies
+├── Dockerfile                      # Đóng gói container production (Python 3.12 + uv + TZ VN)
+├── docker-compose.yml              # Khởi chạy nhanh bằng Docker Compose
+├── .env.example                    # Mẫu biến môi trường (DB, Telegram)
 ├── README.md                       # Tài liệu tổng hợp (sinh tự động bởi scripts/generate_readme.sh)
+│
+├── .github/workflows/
+│   └── ci.yml                      # GitHub Actions CI (pytest, validate_config, smoke test)
 │
 ├── core/                           # Lõi nền tảng (Platform Core)
 │   ├── scheduler.py                # Scheduler hỗ trợ cron/interval, timezone VN & graceful stop
-│   ├── service_loader.py           # Dynamic plugin loader qua importlib
+│   ├── service_loader.py           # Dynamic plugin loader qua importlib + schema validation
 │   ├── log_queue.py                # In-memory event bus giữa các stage
-│   ├── utils.py                    # load_config(), DEFAULT_TIMEZONE, now_tz()
+│   ├── utils.py                    # load_config(), validate_pipeline_config(), DEFAULT_TIMEZONE, now_tz()
 │   ├── forfun.py                   # ASCII banner
+│   ├── plugins/                    # Built-in plugins dùng chung (Data, Execution Simulator, Log)
+│   │   ├── data.py                 # DnseDataPlugin, CsvReplayDataPlugin
+│   │   ├── execution.py            # BrokerSimulator, SimulatorExecutionPlugin
+│   │   └── log.py                  # ConsoleLogPlugin, RotatingFileLogPlugin, MySqlLogPlugin, TelegramLogPlugin
 │   └── service/
-│       ├── base_service.py         # BaseServicePlugin (setup, run, teardown, trigger_*)
+│       ├── base_service.py         # BaseServicePlugin, BaseDataPlugin, BaseExecutionPlugin, BaseLogPlugin
 │       ├── base_signal.py          # SignalConfig, BaseSignalPlugin, TempusOnePsSignal
 │       └── base_execution.py       # DEFAULT_EXECUTION_PAYLOAD
 │
@@ -311,5 +331,6 @@ syxtrade/
 │   └── .ai/                        # Quy chuẩn dành cho AI Coding Agent & Git Conventions
 │
 └── tests/                          # Bộ kiểm thử (pytest)
-    └── test_core_must_fix.py       # Unit tests cho core, CLI, timezone, stockHistory, Telegram, log, pool
+    ├── test_core_must_fix.py       # Unit tests cho core, CLI, timezone, stockHistory, Telegram, log, pool
+    └── test_core_platform.py       # Unit tests cho schema validation, built-in plugins, rollover ticker, base fixes
 ```

@@ -203,12 +203,20 @@ def run(args):
     print(stats)
 ```
 
+## Built-in Plugins (`core/plugins/`)
+
+You do **not** need to copy-paste boilerplate Data, Simulator, or Log plugins into your strategy directory. You can reference built-in plugins directly in `config/config.json`:
+- `core.plugins.data`: `DnseDataPlugin`, `CsvReplayDataPlugin`
+- `core.plugins.execution`: `SimulatorExecutionPlugin`
+- `core.plugins.log`: `ConsoleLogPlugin`, `RotatingFileLogPlugin`, `MySqlLogPlugin`, `TelegramLogPlugin`
+
 ## Run Strategy
 
 ```bash
-uv run python run.py --mod <strategy_name>                        # live
-uv run python run-cron.py --mod <strategy_name>                   # one-shot
-uv run python backtest.py --mod <strategy_name>                   # backtest
+uv run python scripts/validate_config.py -s <strategy_name> -v    # validate config
+uv run python run.py -s <strategy_name>                           # live / scheduler
+uv run python run-cron.py -s <strategy_name>                      # one-shot
+uv run python backtest.py -s <strategy_name>                      # backtest
 ```
 
 ## Common Mistakes

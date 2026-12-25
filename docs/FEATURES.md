@@ -8,4 +8,7 @@
 - **Scheduler bền bỉ & chuẩn múi giờ (`core/scheduler.py`):** Hỗ trợ cả **Cron expression** (`croniter`) và **Interval loop**, chuẩn hóa múi giờ `Asia/Ho_Chi_Minh`, tự hồi phục khi một tick gặp lỗi và hỗ trợ dừng sạch qua `SIGINT`/`SIGTERM`.
 - **Tích hợp thị trường Việt Nam (`lib/stockHistory.py`):** Lấy dữ liệu OHLCV lịch sử từ DNSE, SSI, VPS, VNDirect; tự động quy đổi timestamp sang giờ Việt Nam và tính mã hợp đồng phái sinh VN30F1M theo ngày đáo hạn (thứ Năm tuần thứ 3 của tháng).
 - **Bộ cảnh báo & nhật ký đa kênh:** Console, Rotating File Log (`TimedRotatingFileHandler`), MySQL, và Telegram Bot API (`POST` JSON có timeout).
+- **Built-in Plugins dùng sẵn (`core/plugins/`):** Cung cấp sẵn `DnseDataPlugin`, `CsvReplayDataPlugin`, `SimulatorExecutionPlugin`, `ConsoleLogPlugin`, `RotatingFileLogPlugin`, `MySqlLogPlugin`, `TelegramLogPlugin` — người viết strategy mới chỉ cần viết Signal + `config.json`.
+- **Validate Schema & CI tự động:** `core.utils.validate_pipeline_config()` kiểm tra schema cấu hình và timezone ngay lúc khởi động; `scripts/validate_config.py` + GitHub Actions CI (`.github/workflows/ci.yml`) kiểm thử tự động mỗi PR/push.
+- **Sẵn sàng đóng gói Docker:** Kèm `Dockerfile`, `docker-compose.yml`, `.dockerignore`, và `.env.example` để triển khai nhanh với múi giờ `Asia/Ho_Chi_Minh`.
 - **Công cụ kiểm tra & Backtest tích hợp:** `scripts/validate_config.py` kiểm tra toàn bộ plugin trước khi chạy; `backtest.py -s <name>` tự động dispatch tới runner backtest riêng của từng chiến lược (hỗ trợ `backtesting.py` và `tempusonebt`).
