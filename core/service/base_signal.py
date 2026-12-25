@@ -56,10 +56,17 @@ class TempusOnePsSignal:
             )
         df_merged = df
         for r in results:
+            if not isinstance(r, dict) or "data" not in r or "meta_data" not in r:
+                raise TypeError(
+                    "Signal plugin run() must return a dict with keys "
+                    "'data' (DataFrame or None) and 'meta_data' ({'service_name': ...}), "
+                    f"got {type(r).__name__}."
+                )
             if r["data"] is None:
                 continue
             df_merged = df_merged.merge(r["data"], left_index=True, right_index=True, how='inner')
-            self.add_log_queue(r["data"], r["meta_data"]["service_name"], "result")
+            service_name = r["meta_data"].get("service_name", "signal")
+            self.add_log_queue(r["data"], service_name, "result")
         return df_merged
 
     def teardown(self):

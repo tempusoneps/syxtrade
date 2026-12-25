@@ -112,6 +112,13 @@ def validate_config(config_path, verbose=False):
             print(f"⏱️  Interval: {config['interval']} seconds")
         print()
 
+    try:
+        from core.utils import validate_pipeline_config
+        validate_pipeline_config(config)
+    except ValueError as e:
+        print(f"❌ Invalid config schema: {e}")
+        return False
+
     print("🔍 Validating services...\n")
 
     # Get pipeline configuration

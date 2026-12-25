@@ -1,7 +1,10 @@
 import importlib
 
+from core.utils import validate_pipeline_config
+
 
 def load_services(config, log_queue, mode='live'):
+    validate_pipeline_config(config)
     services = {}
     for group_name, group_list in config["pipeline"].items():
         loaded = []

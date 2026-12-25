@@ -27,7 +27,7 @@ class BrokerSimulator:
         self.qty = new_qty
 
     def set_symbol(self, symbol):
-        self.qty = symbol
+        self.symbol = symbol
 
     def set_stoploss(self, price):
         self.stoploss = price
