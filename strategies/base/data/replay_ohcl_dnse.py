@@ -28,7 +28,7 @@ class DataReplayServiceExample(BaseServicePlugin):
                 self.trigger_after(df, "mix")
                 return df
             else:
-                exit()
+                return None
         return None
             
 
